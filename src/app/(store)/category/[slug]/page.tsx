@@ -5,6 +5,7 @@ import { cache } from 'react';
 import { db, schema } from '@/db';
 import { Listing, PageHeader, type SP } from '@/components/store/Listing';
 import { BannerArt } from '@/components/store/ProductArt';
+import { srcSetOf } from '@/lib/photo-srcset';
 import { asc } from 'drizzle-orm';
 import { Alert } from '@/components/ui';
 
@@ -31,7 +32,7 @@ export default async function CategoryPage({ params, searchParams }: { params: P
           <PageHeader title={c.name} text={c.description} crumbs={[{ href: '/', label: 'Home' }, { href: '/categories', label: 'Categories' }, { href: `/category/${c.slug}`, label: c.name }]} />
           <div className="hidden aspect-[16/9] overflow-hidden rounded-3xl md:block">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            {c.bannerUrl ? <img src={c.bannerUrl} alt="" className="h-full w-full object-cover" /> : <BannerArt names={sample.length ? sample.map((x) => x.name) : [c.name]} />}
+            {c.bannerUrl ? <img src={c.bannerUrl} srcSet={srcSetOf(c.bannerUrl)} sizes="(min-width: 768px) 42vw, 1px" alt={`${c.name} from NutriDry Naturals`} width={1600} height={900} fetchPriority="high" className="h-full w-full object-cover" /> : <BannerArt names={sample.length ? sample.map((x) => x.name) : [c.name]} />}
           </div>
         </div>
       </section>

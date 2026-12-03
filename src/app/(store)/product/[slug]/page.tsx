@@ -9,6 +9,7 @@ import { getCurrentUser } from '@/server/auth';
 import { hasPurchased } from '@/server/orders';
 import { getSetting } from '@/server/settings';
 import { Gallery } from '@/components/store/Gallery';
+import { srcSetOf } from '@/lib/photo-srcset';
 import { BuyBox } from '@/components/store/AddToCart';
 import { WishlistButton } from '@/components/store/WishlistButton';
 import { Stars, KindMark } from '@/components/store/Price';
@@ -90,7 +91,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       </nav>
 
       <div className="grid gap-10 lg:grid-cols-2 lg:gap-14">
-        <Gallery images={p.images.map((i) => ({ url: i.url, alt: i.alt }))} name={p.name} />
+        <Gallery images={p.images.map((i) => ({ url: i.url, alt: i.alt, srcSet: srcSetOf(i.url) }))} name={p.name} />
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <Link href={`/category/${p.category.slug}`} className="text-sm font-semibold text-brand">{p.category.name}</Link>

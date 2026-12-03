@@ -8,6 +8,7 @@ import { getCurrentUser } from '@/server/auth';
 import { hydrateCards } from '@/server/catalog';
 import { ProductGrid } from '@/components/store/ProductCard';
 import { ProductArt, CAT_ART } from '@/components/store/ProductArt';
+import { srcSetOf } from '@/lib/photo-srcset';
 import { buttonClass } from '@/components/ui';
 import { Stars } from '@/components/store/Price';
 import { NewsletterForm } from '@/components/store/Forms';
@@ -63,7 +64,7 @@ function SectionHead({ s, href, linkText = 'View all' }: { s: Pick<Section, 'tit
 const CLAIM_ICON = { leaf: Leaf, truck: Truck, star: Star, shield: ShieldCheck };
 
 function Hero({ s, claims }: { s: Section; claims: HeroClaim[] }) {
-  const d = (s.data ?? {}) as { primaryCta?: { label: string; href: string }; secondaryCta?: { label: string; href: string }; imageUrl?: string };
+  const d = (s.data ?? {}) as { primaryCta?: { label: string; href: string }; secondaryCta?: { label: string; href: string }; imageUrl?: string; imageAlt?: string };
   const pos = ['left-2 top-4 sm:-left-4', 'right-2 bottom-24 sm:-right-2', 'left-6 bottom-2'];
   return (
     <section className="relative overflow-hidden bg-white">
@@ -80,7 +81,7 @@ function Hero({ s, claims }: { s: Section; claims: HeroClaim[] }) {
         <div className="relative mx-auto w-full max-w-[620px]">
           {d.imageUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={d.imageUrl} alt="" className="aspect-[5/4] w-full rounded-[2rem] object-cover" />
+            <img src={d.imageUrl} srcSet={srcSetOf(d.imageUrl)} sizes="(min-width: 1024px) 620px, 92vw" alt={d.imageAlt ?? ''} width={1600} height={1280} fetchPriority="high" className="aspect-[5/4] w-full rounded-[2rem] object-cover shadow-soft" />
           ) : <HeroArt />}
           {claims.map((c, i) => {
             const Icon = CLAIM_ICON[c.icon] ?? Leaf;
@@ -97,27 +98,9 @@ function Hero({ s, claims }: { s: Section; claims: HeroClaim[] }) {
   );
 }
 
-/** Illustrated studio composition used until a real hero photograph is uploaded in Admin → CMS. */
+/** Neutral fallback used only until a hero photograph is set in Admin → CMS. */
 function HeroArt() {
-  const bowls: [string, string][] = [
-    ['Dried Mango Slices', 'left-[4%] top-[30%] w-[38%]'],
-    ['Sun-Dried Tomatoes', 'left-[34%] top-[8%] w-[30%]'],
-    ['Moringa Leaf Powder', 'right-[2%] top-[22%] w-[30%]'],
-    ['Hibiscus Flower Tea', 'left-[36%] bottom-[2%] w-[32%]'],
-    ['Banana Chips', 'right-[6%] bottom-[8%] w-[26%]'],
-    ['Dried Okra Slices', 'left-[10%] bottom-[0%] w-[24%]'],
-  ];
-  return (
-    <div aria-hidden className="relative aspect-[5/4] w-full rounded-[2rem] bg-[radial-gradient(ellipse_at_50%_55%,#EDF5E9_0%,#FBFAF4_70%)]">
-      {bowls.map(([n, cls]) => (
-        <div key={n} className={`absolute aspect-square overflow-hidden rounded-full border-[6px] border-white bg-white shadow-soft ${cls}`}>
-          <ProductArt name={n} pouch={false} label={false}  />
-        </div>
-      ))}
-      <svg viewBox="0 0 40 40" className="absolute left-[26%] top-[6%] size-10 rotate-[-20deg] text-brand"><path d="M21 22C14 23 7 18 6 8c8-1 15 3 15 14Z" fill="currentColor" /></svg>
-      <svg viewBox="0 0 40 40" className="absolute right-[30%] top-[2%] size-8 rotate-[30deg] text-[#2E8B4E]"><path d="M23 19c1-9 7-15 15-15 0 9-6 15-15 15Z" fill="currentColor" /></svg>
-    </div>
-  );
+  return <div aria-hidden className="aspect-[5/4] w-full overflow-hidden rounded-[2rem]"><ProductArt name="NutriDry Naturals" label={false} /></div>;
 }
 
 function TrustStrip() {
@@ -152,7 +135,7 @@ function CategoryGrid({ s, cats }: { s: Section; cats: (typeof schema.categories
               <div className="mx-auto aspect-square w-4/5 overflow-hidden rounded-full">
                 {c.imageUrl
                   // eslint-disable-next-line @next/next/no-img-element
-                  ? <img src={c.imageUrl} alt="" className="h-full w-full object-cover" />
+                  ? <img src={c.imageUrl} srcSet={srcSetOf(c.imageUrl)} sizes="(min-width: 1024px) 160px, 36vw" alt="" width={600} height={600} loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.06]" />
                   : <ProductArt name={CAT_ART[c.slug] ?? c.name} pouch={false} label={false} className="transition-transform duration-500 group-hover:scale-[1.06]" />}
               </div>
               <p className="mt-3 text-sm font-bold leading-tight">{c.name}</p>
@@ -177,10 +160,17 @@ function CollectionRow({ s, items, href, alt }: { s: Section; items: Awaited<Ret
 }
 
 function Why({ s }: { s: Section }) {
-  const pts = ((s.data as { points?: { title: string; text: string }[] } | null)?.points) ?? [];
+  const d = (s.data ?? {}) as { points?: { title: string; text: string }[]; imageUrl?: string; imageAlt?: string };
+  const pts = d.points ?? [];
   return (
     <section className="container-x pt-20">
-      <div className="grid gap-10 rounded-[2rem] bg-brand-deep p-8 text-white sm:p-12 lg:grid-cols-[1fr_1.4fr]">
+      <div className={`grid gap-10 overflow-hidden rounded-[2rem] bg-brand-deep p-8 text-white sm:p-12 ${d.imageUrl ? 'lg:grid-cols-[0.85fr_1fr_1.4fr] lg:items-center' : 'lg:grid-cols-[1fr_1.4fr]'}`}>
+        {d.imageUrl && (
+          <div className="-mx-8 -mt-8 aspect-[16/10] overflow-hidden sm:-mx-12 sm:-mt-12 lg:m-0 lg:aspect-[4/5] lg:rounded-3xl">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={d.imageUrl} srcSet={srcSetOf(d.imageUrl)} sizes="(min-width: 1024px) 26vw, 100vw" alt={d.imageAlt ?? ''} width={1000} height={1250} loading="lazy" decoding="async" className="h-full w-full object-cover" />
+          </div>
+        )}
         <div>
           {s.eyebrow && <p className="text-sm font-semibold text-brand-yellow">{s.eyebrow}</p>}
           <h2 className="mt-1 text-4xl font-bold">{s.title}</h2>

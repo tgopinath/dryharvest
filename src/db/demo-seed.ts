@@ -7,6 +7,7 @@ import * as schema from './schema';
 import { CATEGORIES, COMBOS, HOME_SECTIONS } from '../../scripts/seed-data';
 import { DETAILS } from '../../scripts/product-details';
 import { PRODUCT_IMAGES } from '../../scripts/product-images';
+import { PHOTOS } from '../../scripts/photo-manifest';
 
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const skuOf = (name: string, label: string) =>
@@ -34,6 +35,8 @@ export async function initDemoDb(raw: PGlite) {
   for (const c of allCats) {
     const [cat] = await db.insert(schema.categories).values({
       slug: c.slug, name: c.name, tagline: c.tagline, description: c.description, kind: c.kind, sortOrder: order++,
+      imageUrl: PHOTOS[`category:${c.slug}`]?.find((ph) => ph.role === 'tile')?.url ?? null,
+      bannerUrl: PHOTOS[`category:${c.slug}`]?.find((ph) => ph.role === 'banner')?.url ?? null,
     }).returning();
 
     for (const p of c.products) {
@@ -50,8 +53,13 @@ export async function initDemoDb(raw: PGlite) {
         storage: c.kind === 'DECOR' ? 'Keep in a dry place away from direct sunlight and moisture.' : 'Store in a cool, dry place. Reseal the pouch after opening.',
       }).returning();
 
-      if (PRODUCT_IMAGES.includes(pslug)) {
-        await db.insert(schema.productImages).values({ productId: prod.id, url: `/products/${pslug}.webp`, alt: `${p.name} pack` });
+      // Brand pack photo first (when there is one), then licensed photography: main, texture, ingredient, usage.
+      const gallery = [
+        ...(PRODUCT_IMAGES.includes(pslug) ? [{ url: `/products/${pslug}.webp`, alt: `NutriDry Naturals ${p.name} pack` }] : []),
+        ...(PHOTOS[pslug] ?? []).map((ph) => ({ url: ph.url, alt: ph.alt })),
+      ];
+      if (gallery.length) {
+        await db.insert(schema.productImages).values(gallery.map((g, sortOrder) => ({ productId: prod.id, url: g.url, alt: g.alt, sortOrder })));
       }
 
       let i = 0;
@@ -72,7 +80,10 @@ export async function initDemoDb(raw: PGlite) {
       }
     }
   }
+  const homePhoto = (role: string) => PHOTOS.home?.find((ph) => ph.role === role);
   for (const [i, s] of HOME_SECTIONS.entries()) {
-    await db.insert(schema.homeSections).values({ ...s, sortOrder: i }).onConflictDoNothing();
+    const photo = s.key === 'hero' ? homePhoto('hero') : s.key === 'why' ? homePhoto('why') : undefined;
+    const data = photo ? { ...s.data, imageUrl: photo.url, imageAlt: photo.alt } : s.data;
+    await db.insert(schema.homeSections).values({ ...s, data, sortOrder: i }).onConflictDoNothing();
   }
 }

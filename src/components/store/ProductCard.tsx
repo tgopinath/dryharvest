@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { CardProduct } from '@/server/catalog';
 import { ProductImage } from './ProductArt';
+import { srcSetOf } from '@/lib/photo-srcset';
 import { QuickAdd } from './AddToCart';
 import { WishlistButton } from './WishlistButton';
 import { Stars, KindMark } from './Price';
@@ -11,7 +12,7 @@ export function ProductCard({ p, priority }: { p: CardProduct; priority?: boolea
     <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-brand-ink/10 bg-white transition-shadow hover:shadow-soft">
       <div className="relative aspect-square overflow-hidden bg-brand-cream">
         <Link href={`/product/${p.slug}`} tabIndex={-1} aria-hidden>
-          <ProductImage url={p.imageUrl} alt={p.imageAlt} name={p.name} priority={priority} className="transition-transform duration-500 group-hover:scale-[1.03]" />
+          <ProductImage url={p.imageUrl} srcSet={srcSetOf(p.imageUrl)} sizes="(min-width: 1024px) 22vw, (min-width: 768px) 30vw, 46vw" alt={p.imageAlt} name={p.name} priority={priority} className="transition-transform duration-500 group-hover:scale-[1.03]" />
         </Link>
         <div className="absolute left-3 top-3 flex flex-col items-start gap-1">
           {!inStock && <span className="rounded-full bg-brand-ink px-2.5 py-1 text-[11px] font-semibold text-white">Sold out</span>}

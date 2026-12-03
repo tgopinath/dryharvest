@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { getCategories, getCategoryCounts } from '@/server/catalog';
 import { PageHeader } from '@/components/store/Listing';
 import { ProductArt, CAT_ART } from '@/components/store/ProductArt';
+import { srcSetOf } from '@/lib/photo-srcset';
 
 export const metadata: Metadata = { title: 'All categories', alternates: { canonical: '/categories' } };
 export const dynamic = 'force-dynamic';
@@ -27,7 +28,7 @@ export default async function CategoriesPage() {
                 <Link href={`/category/${c.slug}`} className="flex items-center gap-4 rounded-2xl border border-brand-ink/10 bg-white p-4 hover:border-brand/40">
                   <span className="size-20 shrink-0 overflow-hidden rounded-xl">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    {c.imageUrl ? <img src={c.imageUrl} alt="" className="h-full w-full object-cover" /> : <ProductArt name={CAT_ART[c.slug] ?? c.name} pouch={false} label={false} />}
+                    {c.imageUrl ? <img src={c.imageUrl} srcSet={srcSetOf(c.imageUrl)} sizes="80px" alt="" width={80} height={80} loading="lazy" decoding="async" className="h-full w-full object-cover" /> : <ProductArt name={CAT_ART[c.slug] ?? c.name} pouch={false} label={false} />}
                   </span>
                   <span>
                     <span className="block font-display text-xl">{c.name}</span>
