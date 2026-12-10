@@ -126,9 +126,9 @@ function HeroTitle({ title }: { title: string }) {
       {tail && (
         <>
           <br />
-          <span className="relative inline-block italic text-brand">
-            {tail}
-            <svg aria-hidden viewBox="0 0 300 12" preserveAspectRatio="none" className="absolute -bottom-1.5 left-0 h-2.5 w-full text-brand-yellow">
+          <span className="relative isolate inline-block italic text-brand">
+            <span className="relative z-10">{tail}</span>
+            <svg aria-hidden viewBox="0 0 300 12" preserveAspectRatio="none" className="absolute -bottom-1.5 left-0 z-0 h-2.5 w-full text-brand-yellow">
               <path d="M2 9 C 80 2, 200 2, 298 7" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" />
             </svg>
           </span>
