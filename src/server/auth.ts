@@ -37,11 +37,16 @@ export async function destroySession() {
   jar.delete(SESSION_COOKIE);
 }
 
+const STATIC_DEMO = process.env.FULL_STORE !== '1';
+
 export type SessionUser = {
   id: string; email: string; name: string; phone: string | null; role: Role; hasPassword: boolean;
 };
 
 export const getCurrentUser = cache(async (): Promise<SessionUser | null> => {
+  // Static demo: sign-in is switched off (see middleware), so pages never read the session
+  // cookie. Skipping cookies() lets the storefront pages be pre-rendered and cached.
+  if (STATIC_DEMO) return null;
   const jar = await cookies();
   const token = jar.get(SESSION_COOKIE)?.value;
   if (!token) return null;

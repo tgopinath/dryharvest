@@ -6,7 +6,7 @@ import { ProductArt, CAT_ART } from '@/components/store/ProductArt';
 import { srcSetOf } from '@/lib/photo-srcset';
 
 export const metadata: Metadata = { title: 'All categories', alternates: { canonical: '/categories' } };
-export const dynamic = 'force-dynamic';
+export const revalidate = 86400; // static demo: pre-rendered, refreshed daily
 
 export default async function CategoriesPage() {
   const [cats, counts] = await Promise.all([getCategories(), getCategoryCounts()]);

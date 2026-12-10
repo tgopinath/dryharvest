@@ -5,7 +5,7 @@ import { ContactForm } from '@/components/store/Forms';
 import { PageHeader } from '@/components/store/Listing';
 
 export const metadata: Metadata = { title: 'Contact us' };
-export const dynamic = 'force-dynamic';
+export const revalidate = 86400; // static demo: pre-rendered, refreshed daily
 
 export default async function ContactPage() {
   const s = await getSetting('store');

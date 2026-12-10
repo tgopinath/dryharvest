@@ -2,7 +2,7 @@ import type { MetadataRoute } from 'next';
 import { eq } from 'drizzle-orm';
 import { db, schema } from '@/db';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 86400;
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = process.env.APP_URL || 'http://localhost:3000';
   const [products, cats] = await Promise.all([

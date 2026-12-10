@@ -18,7 +18,12 @@ import { ReviewForm } from '@/components/store/ReviewForm';
 import { Alert } from '@/components/ui';
 import { formatDate, formatINR } from '@/lib/utils';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 86400; // static demo: pre-rendered, refreshed daily
+
+export async function generateStaticParams() {
+  const rows = await db.select({ slug: schema.products.slug }).from(schema.products).where(eq(schema.products.status, 'PUBLISHED'));
+  return rows.map((r) => ({ slug: r.slug }));
+}
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const p = await getProductBySlug((await params).slug);

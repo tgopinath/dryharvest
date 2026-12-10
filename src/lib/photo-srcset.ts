@@ -208,11 +208,16 @@ const SRCSET: Record<string, string> = {
   "/assets/images/about/banner.webp": "/assets/images/about/banner.webp 1920w, /assets/images/about/banner-960.webp 960w",
   "/assets/images/home/hero-v2.webp": "/assets/images/home/hero-v2.webp 1402w, /assets/images/home/hero-v2-900.webp 900w",
   "/assets/images/home/hero-wide.webp": "/assets/images/home/hero-wide.webp 1920w, /assets/images/home/hero-wide-960.webp 960w",
-  "/assets/images/home/why.webp": "/assets/images/home/why.webp 1000w, /assets/images/home/why-500.webp 500w",
+  "/assets/images/home/why-v2.webp": "/assets/images/home/why-v2.webp 1122w, /assets/images/home/why-v2-560.webp 560w",
   "/assets/images/about/fresh-ingredients.webp": "/assets/images/about/fresh-ingredients.webp 1000w, /assets/images/about/fresh-ingredients-500.webp 500w",
   "/assets/images/about/food-preparation.webp": "/assets/images/about/food-preparation.webp 1000w, /assets/images/about/food-preparation-500.webp 500w",
   "/assets/images/about/solar-drying.webp": "/assets/images/about/solar-drying.webp 1000w, /assets/images/about/solar-drying-500.webp 500w",
   "/assets/images/about/sourcing.webp": "/assets/images/about/sourcing.webp 1000w, /assets/images/about/sourcing-500.webp 500w",
   "/assets/images/about/natural-ingredients.webp": "/assets/images/about/natural-ingredients.webp 1000w, /assets/images/about/natural-ingredients-500.webp 500w"
 };
-export const srcSetOf = (url: string | null | undefined) => (url ? SRCSET[url] : undefined);
+// Brand pack photos (public/products/<slug>.webp, 1200px square) also come in 400px and 600px sizes.
+const packSrcSet = (url: string) => {
+  const m = url.match(/^\/products\/([a-z0-9-]+)\.webp$/);
+  return m ? `/products/${m[1]}-400.webp 400w, /products/${m[1]}-600.webp 600w, ${url} 1200w` : undefined;
+};
+export const srcSetOf = (url: string | null | undefined) => (url ? SRCSET[url] ?? packSrcSet(url) : undefined);

@@ -14,7 +14,11 @@ const nextConfig = {
   experimental: { serverActions: { bodySizeLimit: '8mb' } },
   poweredByHeader: false,
   async headers() {
-    return [{
+    const imageCache = [{ key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=86400' }];
+    return [
+      { source: '/products/:file*', headers: imageCache },
+      { source: '/assets/:file*', headers: imageCache },
+      {
       source: '/(.*)',
       headers: [
         { key: 'X-Content-Type-Options', value: 'nosniff' },
@@ -22,7 +26,8 @@ const nextConfig = {
         { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
         { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
       ],
-    }];
+      },
+    ];
   },
 };
 export default nextConfig;

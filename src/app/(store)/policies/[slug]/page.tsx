@@ -6,7 +6,11 @@ import { PageHeader } from '@/components/store/Listing';
 const TITLES: Record<keyof Policies, string> = {
   shipping: 'Shipping policy', returns: 'Returns & replacements', refund: 'Refund policy', privacy: 'Privacy policy', terms: 'Terms of service',
 };
-export const dynamic = 'force-dynamic';
+export const revalidate = 86400; // static demo: pre-rendered, refreshed daily
+
+export function generateStaticParams() {
+  return Object.keys(TITLES).map((slug) => ({ slug }));
+}
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const t = TITLES[(await params).slug as keyof Policies];

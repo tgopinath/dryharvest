@@ -1239,8 +1239,8 @@ export const PHOTOS: Record<string, Photo[]> = {
     },
     {
       "role": "why",
-      "url": "/assets/images/home/why.webp",
-      "alt": "Hands grinding dried herbs and flowers in a stone mortar on a light wooden table"
+      "url": "/assets/images/home/why-v2.webp",
+      "alt": "Hands laying fresh mango and apple slices on drying trays beside a NutriDry Dried Mango Slices pouch"
     }
   ]
 };

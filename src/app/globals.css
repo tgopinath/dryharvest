@@ -24,3 +24,5 @@
   .no-print { display: none !important; }
   body { background: white; }
 }
+
+.font-serif-display { font-family: 'Fraunces', Georgia, serif; font-optical-sizing: auto; }

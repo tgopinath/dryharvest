@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { asc, desc, eq } from 'drizzle-orm';
-import { Leaf, Package, ShieldCheck, Headphones, Truck, Star } from 'lucide-react';
+import { Leaf, Package, ShieldCheck, Headphones, Truck, Star, ArrowRight, Check } from 'lucide-react';
 import { db, schema } from '@/db';
 import { getSetting, type HeroClaim } from '@/server/settings';
 import { getCategories, getCategoryCounts, queryProducts } from '@/server/catalog';
@@ -13,7 +13,7 @@ import { buttonClass } from '@/components/ui';
 import { Stars } from '@/components/store/Price';
 import { NewsletterForm } from '@/components/store/Forms';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 86400; // static demo: pre-rendered, refreshed daily
 
 type Section = typeof schema.homeSections.$inferSelect;
 
@@ -70,13 +70,30 @@ function Hero({ s, claims }: { s: Section; claims: HeroClaim[] }) {
     <section className="relative overflow-hidden bg-white">
       <div className="container-x grid items-center gap-10 py-12 lg:grid-cols-[1fr_1.1fr] lg:py-20">
         <div className="max-w-xl">
-          {s.eyebrow && <p className="inline-flex rounded-full bg-brand-pale px-3.5 py-1.5 text-sm font-semibold text-brand-deep">{s.eyebrow}</p>}
-          <h1 className="mt-5 text-[2.6rem] font-bold leading-[1.04] text-brand-deep sm:text-6xl lg:text-[4.1rem]">{s.title}</h1>
-          {s.subtitle && <p className="mt-5 max-w-lg text-lg leading-relaxed text-brand-ink/70">{s.subtitle}</p>}
-          <div className="mt-8 flex flex-wrap gap-3">
-            {d.primaryCta && <Link href={d.primaryCta.href} className={buttonClass('primary', 'lg')}>{d.primaryCta.label}</Link>}
-            {d.secondaryCta && <Link href={d.secondaryCta.href} className={buttonClass('yellow', 'lg')}>{d.secondaryCta.label}</Link>}
+          {s.eyebrow && (
+            <p className="inline-flex items-center gap-2 rounded-full border border-brand/15 bg-brand-pale/70 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-brand-deep">
+              <Leaf className="size-3.5 text-brand" aria-hidden />{s.eyebrow}
+            </p>
+          )}
+          <HeroTitle title={s.title ?? ''} />
+          {s.subtitle && <p className="mt-6 max-w-md text-base leading-relaxed text-brand-ink/65 sm:text-[1.0625rem]">{s.subtitle}</p>}
+          <div className="mt-8 flex flex-wrap items-center gap-3">
+            {d.primaryCta && (
+              <Link href={d.primaryCta.href} className="group inline-flex items-center gap-2 rounded-full bg-brand-deep px-7 py-3.5 text-[0.95rem] font-semibold text-white shadow-[0_10px_24px_-12px_rgba(20,60,35,0.7)] transition hover:bg-brand">
+                {d.primaryCta.label}<ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
+              </Link>
+            )}
+            {d.secondaryCta && (
+              <Link href={d.secondaryCta.href} className="inline-flex items-center rounded-full border border-brand-deep/20 bg-white px-7 py-3.5 text-[0.95rem] font-semibold text-brand-deep transition hover:border-brand-deep/40 hover:bg-brand-pale/50">
+                {d.secondaryCta.label}
+              </Link>
+            )}
           </div>
+          <ul className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-sm text-brand-ink/60">
+            {['Small-batch dried', 'No added preservatives', 'Resealable packs'].map((t) => (
+              <li key={t} className="inline-flex items-center gap-1.5"><Check className="size-4 text-brand" aria-hidden />{t}</li>
+            ))}
+          </ul>
         </div>
         <div className="relative mx-auto w-full max-w-[620px]">
           {d.imageUrl ? (
@@ -95,6 +112,29 @@ function Hero({ s, claims }: { s: Section; claims: HeroClaim[] }) {
         </div>
       </div>
     </section>
+  );
+}
+
+/** Hero headline: text before the first comma stays upright; the rest is set in green italic with a soft underline. */
+function HeroTitle({ title }: { title: string }) {
+  const i = title.indexOf(', ');
+  const head = i > -1 ? title.slice(0, i + 1) : title;
+  const tail = i > -1 ? title.slice(i + 2) : '';
+  return (
+    <h1 className="font-serif-display mt-6 text-[2.5rem] font-semibold leading-[1.06] tracking-[-0.02em] text-brand-deep sm:text-[3.25rem] lg:text-[3.6rem]">
+      {head}
+      {tail && (
+        <>
+          <br />
+          <span className="relative inline-block italic text-brand">
+            {tail}
+            <svg aria-hidden viewBox="0 0 300 12" preserveAspectRatio="none" className="absolute -bottom-1.5 left-0 h-2.5 w-full text-brand-yellow">
+              <path d="M2 9 C 80 2, 200 2, 298 7" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" />
+            </svg>
+          </span>
+        </>
+      )}
+    </h1>
   );
 }
 

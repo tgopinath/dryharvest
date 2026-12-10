@@ -15,7 +15,7 @@ const STORY: [string, string][] = [
 ];
 
 export const metadata: Metadata = { title: 'About us' };
-export const dynamic = 'force-dynamic';
+export const revalidate = 86400; // static demo: pre-rendered, refreshed daily
 
 export default async function AboutPage() {
   const about = await getSetting('about');

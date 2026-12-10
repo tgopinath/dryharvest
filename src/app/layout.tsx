@@ -3,6 +3,8 @@ import '@fontsource/lato/400.css';
 import '@fontsource/lato/400-italic.css';
 import '@fontsource/lato/700.css';
 import '@fontsource/lato/900.css';
+import '@fontsource/fraunces/600.css';
+import '@fontsource/fraunces/600-italic.css';
 import './globals.css';
 import { ToastProvider } from '@/components/ui/toast';
 
