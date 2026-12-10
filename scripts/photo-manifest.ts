@@ -1229,8 +1229,8 @@ export const PHOTOS: Record<string, Photo[]> = {
   "home": [
     {
       "role": "hero",
-      "url": "/assets/images/home/hero.webp",
-      "alt": "Assorted dried apricots, dates, pineapple rings and nuts on a rustic wooden table with linen cloth"
+      "url": "/assets/images/home/hero-v2.webp",
+      "alt": "NutriDry Naturals pouches of dried mango, tulsi and hibiscus with bowls of dried fruit on a sunny wooden table"
     },
     {
       "role": "hero-wide",

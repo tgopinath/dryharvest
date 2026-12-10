@@ -206,7 +206,7 @@ const SRCSET: Record<string, string> = {
   "/assets/images/categories/decorative-products/banner.webp": "/assets/images/categories/decorative-products/banner.webp 1600w, /assets/images/categories/decorative-products/banner-800.webp 800w",
   "/assets/images/categories/combo-packs/banner.webp": "/assets/images/categories/combo-packs/banner.webp 1600w, /assets/images/categories/combo-packs/banner-800.webp 800w",
   "/assets/images/about/banner.webp": "/assets/images/about/banner.webp 1920w, /assets/images/about/banner-960.webp 960w",
-  "/assets/images/home/hero.webp": "/assets/images/home/hero.webp 1393w, /assets/images/home/hero-900.webp 900w",
+  "/assets/images/home/hero-v2.webp": "/assets/images/home/hero-v2.webp 1402w, /assets/images/home/hero-v2-900.webp 900w",
   "/assets/images/home/hero-wide.webp": "/assets/images/home/hero-wide.webp 1920w, /assets/images/home/hero-wide-960.webp 960w",
   "/assets/images/home/why.webp": "/assets/images/home/why.webp 1000w, /assets/images/home/why-500.webp 500w",
   "/assets/images/about/fresh-ingredients.webp": "/assets/images/about/fresh-ingredients.webp 1000w, /assets/images/about/fresh-ingredients-500.webp 500w",
