@@ -12,6 +12,12 @@ export function middleware(req: NextRequest) {
     if (pathname.startsWith('/api/')) return new NextResponse('Not available in the demo store.', { status: 404 });
     return NextResponse.redirect(new URL('/', req.url));
   }
+  // Plain shop and category pages (no filters in the query) come from pre-rendered copies.
+  if (req.method === 'GET' && !req.nextUrl.search) {
+    if (pathname === '/shop') return NextResponse.rewrite(new URL('/browse/shop', req.url));
+    const m = pathname.match(/^\/category\/([a-z0-9-]+)$/);
+    if (m) return NextResponse.rewrite(new URL(`/browse/category/${m[1]}`, req.url));
+  }
   return NextResponse.next();
 }
 
